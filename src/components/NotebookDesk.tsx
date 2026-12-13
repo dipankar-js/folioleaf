@@ -1,5 +1,6 @@
 "use client";
 import { useState, type CSSProperties } from "react";
+import type { User } from "@supabase/supabase-js";
 import { useNotebook } from "../notebook/useNotebook";
 import {
   categories,
@@ -21,8 +22,15 @@ type Panel =
 function uniqueTopics(notes: Note[]) {
   return [...new Set(notes.map((n) => n.topic))];
 }
-export default function NotebookDesk() {
-  const { notebook, update, error } = useNotebook();
+export default function NotebookDesk({
+  user,
+  accountButton,
+}: {
+  user: User | null;
+  accountButton: React.ReactNode;
+}) {
+  const { notebook, update, error, ready, busy, canImport, importGuest } =
+    useNotebook(user?.id);
   const [selectedChapter, setChapter] = useState<string>(),
     [view, setView] = useState<View>("chapter");
   const chapter = selectedChapter ?? notebook.chapters[0];
@@ -59,8 +67,8 @@ export default function NotebookDesk() {
     setMenu(false);
     setPanel(p);
   }
-  function save(note: Note) {
-    const ok = update((s) => ({
+  async function save(note: Note) {
+    const ok = await update((s) => ({
       ...s,
       notes: s.notes.some((n) => n.id === note.id)
         ? s.notes.map((n) => (n.id === note.id ? { ...note, star: n.star } : n))
@@ -72,9 +80,30 @@ export default function NotebookDesk() {
     }
     return ok;
   }
+  if (!ready)
+    return (
+      <main className="empty">
+        <p role="status">{error || "Opening your notebook…"}</p>
+        {error && (
+          <>
+            <button className="btn" onClick={() => location.reload()}>
+              Retry
+            </button>{" "}
+            {accountButton}
+          </>
+        )}
+      </main>
+    );
   return (
     <div className={"layout " + (menu ? "menu" : "")}>
       <Sidebar
+        status={
+          busy
+            ? "Saving…"
+            : user
+              ? "Personal cloud notebook"
+              : "Saved on this device"
+        }
         notebook={notebook}
         chapter={chapter}
         view={view}
@@ -103,6 +132,7 @@ export default function NotebookDesk() {
             Notebook &nbsp; / &nbsp; <b>Computer Science</b>
           </div>
           <div className="actions">
+            {accountButton}
             <button
               className="btn searchbtn"
               onClick={() => open({ kind: "search" })}
@@ -122,6 +152,13 @@ export default function NotebookDesk() {
             {error && (
               <p role="alert" className="formError">
                 {error}
+              </p>
+            )}
+            {canImport && (
+              <p>
+                <button className="btn" disabled={busy} onClick={importGuest}>
+                  Import this browser’s notebook
+                </button>
               </p>
             )}
             <section className="hero">
@@ -250,7 +287,7 @@ export default function NotebookDesk() {
       {panel?.kind === "search" && (
         <Dialog title="Search notebook" onClose={close}>
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               const term = new FormData(e.currentTarget).get("search");
               navigate("all");
@@ -274,7 +311,7 @@ export default function NotebookDesk() {
       {panel?.kind === "chapter" && (
         <Dialog title="Add chapter" onClose={close}>
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               const input = e.currentTarget.elements.namedItem(
                 "chapterName",
@@ -291,7 +328,7 @@ export default function NotebookDesk() {
                 return;
               }
               if (
-                update((s) => ({
+                await update((s) => ({
                   ...s,
                   chapters: s.chapters.includes(name)
                     ? s.chapters

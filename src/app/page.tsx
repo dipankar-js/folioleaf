@@ -1,4 +1,4 @@
-import NotebookDesk from "../components/NotebookDesk";
+import AccountNotebook from "../components/AccountNotebook";
 export default function Home() {
-  return <NotebookDesk />;
+  return <AccountNotebook />;
 }

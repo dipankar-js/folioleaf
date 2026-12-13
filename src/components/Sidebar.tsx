@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Notebook, View } from "../notebook/types";
 interface Props {
+  status: string;
   notebook: Notebook;
   chapter: string;
   view: View;
@@ -10,6 +11,7 @@ interface Props {
 }
 const dots = ["#91a581", "#a5a0bf", "#c8a079", "#83a9ba"];
 export default function Sidebar({
+  status,
   notebook,
   chapter,
   view,
@@ -67,7 +69,7 @@ export default function Sidebar({
       </button>
       <div className="foot">
         <i />
-        Saved on this device
+        {status}
       </div>
     </aside>
   );

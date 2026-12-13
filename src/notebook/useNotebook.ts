@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
+import { loadCloud, saveCloud, importNotes } from "./cloud";
 import { initialNotebook } from "./seed";
 import { categories, type Notebook } from "./types";
 
@@ -25,40 +26,96 @@ function readNotebook(): Notebook {
     throw Error("Invalid notebook data");
   return data;
 }
-export function useNotebook() {
+export function useNotebook(owner?: string) {
   const [notebook, setNotebook] = useState(initialNotebook);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(""),
+    [ready, setReady] = useState(false),
+    [busy, setBusy] = useState(false),
+    [canImport, setCanImport] = useState(false);
+  const current = useRef({ notebook: initialNotebook, revision: 0 }),
+    locked = useRef(false);
   useEffect(() => {
-    function load() {
+    let active = true;
+    async function load() {
       try {
-        setNotebook(readNotebook());
+        const snapshot = owner
+          ? await loadCloud(owner)
+          : { notebook: readNotebook(), revision: 0 };
+        if (!active) return;
+        current.current = snapshot;
+        setNotebook(snapshot.notebook);
+        setReady(true);
         setError("");
+        if (owner) {
+          try {
+            setCanImport(
+              !!localStorage.getItem(storageKey) &&
+                !localStorage.getItem("folioleaf-imported:" + owner),
+            );
+          } catch {
+            /* Cloud access does not require guest storage. */
+          }
+        }
       } catch {
-        setError(
-          "Your browser could not read your saved notebook. Your stored data has been kept.",
-        );
+        if (active)
+          setError("Your notebook could not be loaded. Refresh to try again.");
       }
     }
-    function sync(e: StorageEvent) {
-      if (e.key === storageKey || e.key === null) load();
+    function storage(e: StorageEvent) {
+      if (!owner && (e.key === storageKey || e.key === null)) void load();
     }
-    load();
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, []);
-  const update = useCallback((change: (current: Notebook) => Notebook) => {
-    try {
-      const next = change(readNotebook());
-      localStorage.setItem(storageKey, JSON.stringify(next));
-      setNotebook(next);
-      setError("");
-      return true;
-    } catch {
-      setError(
-        "Your change could not be saved. Check browser storage permissions or try a smaller screenshot.",
-      );
-      return false;
+    void load();
+    window.addEventListener("storage", storage);
+    return () => {
+      active = false;
+      window.removeEventListener("storage", storage);
+    };
+  }, [owner]);
+  const update = useCallback(
+    async (change: (current: Notebook) => Notebook) => {
+      if (!ready || locked.current) return false;
+      locked.current = true;
+      setBusy(true);
+      try {
+        if (owner) {
+          const snapshot = await saveCloud(
+            owner,
+            change(current.current.notebook),
+            current.current.revision,
+          );
+          current.current = snapshot;
+          setNotebook(snapshot.notebook);
+        } else {
+          const next = change(readNotebook());
+          localStorage.setItem(storageKey, JSON.stringify(next));
+          setNotebook(next);
+        }
+        setError("");
+        return true;
+      } catch (e) {
+        setError(
+          e instanceof Error
+            ? e.message
+            : "Could not save your notebook. Please try again.",
+        );
+        return false;
+      } finally {
+        locked.current = false;
+        setBusy(false);
+      }
+    },
+    [owner, ready],
+  );
+  async function importGuest() {
+    if (!owner) return;
+    if (await update((n) => importNotes(n, readNotebook()))) {
+      setCanImport(false);
+      try {
+        localStorage.setItem("folioleaf-imported:" + owner, "1");
+      } catch {
+        /* Imported IDs keep retries safe. */
+      }
     }
-  }, []);
-  return { notebook, update, error };
+  }
+  return { notebook, update, error, ready, busy, canImport, importGuest };
 }

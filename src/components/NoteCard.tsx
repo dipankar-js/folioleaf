@@ -1,3 +1,4 @@
+import Screenshot from "./Screenshot";
 import type { CSSProperties } from "react";
 import { colors, type Note } from "../notebook/types";
 function Diagram({ kind }: { kind?: string }) {
@@ -50,10 +51,10 @@ export function NoteContent({ note }: { note: Note }) {
         </pre>
       )}
       {note.image && (
-        <img
-          className="sheetimg"
+        <Screenshot
+          key={note.image}
           alt={"Screenshot attached to " + note.title}
-          src={note.image}
+          source={note.image}
         />
       )}
     </>

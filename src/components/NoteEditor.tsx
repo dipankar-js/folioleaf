@@ -20,7 +20,7 @@ interface Props {
   chapters: string[];
   topics: string[];
   onClose: () => void;
-  onSave: (note: Note) => boolean;
+  onSave: (note: Note) => Promise<boolean>;
 }
 export default function NoteEditor({
   note,
@@ -31,6 +31,7 @@ export default function NoteEditor({
   onSave,
 }: Props) {
   const [error, setError] = useState("");
+  const [noteId] = useState(() => note?.id ?? crypto.randomUUID());
   const [saving, setSaving] = useState(false);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,9 +48,9 @@ export default function NoteEditor({
       const file = form.get("screenshot");
       let image = form.has("remove") ? undefined : note?.image;
       if (file instanceof File && file.size) image = await readScreenshot(file);
-      const saved = onSave({
+      const saved = await onSave({
         ...note,
-        id: note?.id ?? crypto.randomUUID(),
+        id: noteId,
         title,
         topic,
         body,
@@ -61,7 +62,7 @@ export default function NoteEditor({
       });
       if (!saved)
         throw Error(
-          "Could not save this note. Check browser storage or choose a smaller screenshot.",
+          "Could not save this note. Your edits are still here. Check the notebook status for details.",
         );
     } catch (err) {
       setError(
