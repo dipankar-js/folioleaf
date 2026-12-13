@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 155" stroke="#414a3c" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+<polyline transform="translate(0 6)" points="34,93 150,111 204,87 88,69 34,93" fill="#b7ccd2"/>
+<polyline transform="translate(0 6)" points="34,93 150,111 150,121 34,103 34,93" fill="#91b3be"/>
+<polyline transform="translate(0 6)" points="150,111 204,87 204,97 150,121 150,111" fill="#fff9e4"/>
+<polyline transform="translate(0 6)" points="153,115 201,92" fill="none"/>
+<polyline transform="translate(0 6)" points="34,104 150,123 205,98" fill="none"/>
+<polyline transform="translate(0 6)" points="40,91 94,67" fill="none"/>
+<polyline transform="translate(0 6)" points="52,77 158,95 209,71 103,53 52,77" fill="#e9ac91"/>
+<polyline transform="translate(0 6)" points="52,77 158,95 158,105 52,87 52,77" fill="#d39077"/>
+<polyline transform="translate(0 6)" points="158,95 209,71 209,81 158,105 158,95" fill="#fff9e4"/>
+<polyline transform="translate(0 6)" points="161,99 206,76" fill="none"/>
+<polyline transform="translate(0 6)" points="52,88 158,107 210,82" fill="none"/>
+<polyline transform="translate(0 6)" points="58,75 109,51" fill="none"/>
+<polyline transform="translate(0 6)" points="36,61 154,79 207,55 89,37 36,61" fill="#ecd181"/>
+<polyline transform="translate(0 6)" points="36,61 154,79 154,89 36,71 36,61" fill="#dfb65d"/>
+<polyline transform="translate(0 6)" points="154,79 207,55 207,65 154,89 154,79" fill="#fff9e4"/>
+<polyline transform="translate(0 6)" points="157,83 204,60" fill="none"/>
+<polyline transform="translate(0 6)" points="36,72 154,91 208,66" fill="none"/>
+<polyline transform="translate(0 6)" points="42,59 95,35" fill="none"/>
+<polyline transform="translate(0 6)" points="78,47 123,54 134,49 88,42 78,47" fill="#fff7d9"/>
+<polyline transform="translate(0 6)" points="88,46 117,51" fill="none"/>
+<polyline transform="translate(0 6)" points="158,90 172,82 180,89 173,89 171,96 158,90" fill="#b96e59"/>
+<polyline transform="translate(0 6) translate(134 29) rotate(-17.761691649055518)" points="0,0 65,0 65,7 0,7 -11,3 0,0" fill="#e6bb66"/>
+<polyline transform="translate(0 6) translate(134 29) rotate(-17.761691649055518)" points="0,0 -11,3 0,7 0,0" fill="#efe0bf"/>
+<polyline transform="translate(0 6) translate(134 29) rotate(-17.761691649055518)" points="-7,2 -11,3 -7,5 -7,2" fill="#353e33"/>
+<polyline transform="translate(0 6) translate(134 29) rotate(-17.761691649055518)" points="65,0 71,0 71,7 65,7 65,0" fill="#d99d91"/>
+<polyline transform="translate(0 6) translate(134 29) rotate(-17.761691649055518)" points="2,3 62,3" fill="none"/>
+<polyline transform="translate(0 6)" points="14,54 18,53 19,48 20,53 24,54 20,55 19,60 18,55 14,54" fill="#f4e4a8"/>
+<polyline transform="translate(0 6)" points="207,79 213,78 214,71 215,78 221,79 215,80 214,87 213,80 207,79" fill="#f4e4a8"/>
+<polyline transform="translate(0 6)" points="199,21 202,20 203,16 204,20 207,21 204,22 203,26 202,22 199,21" fill="#f4e4a8"/>
+</svg>
